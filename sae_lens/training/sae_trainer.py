@@ -404,11 +404,18 @@ class SAETrainer(Generic[T_TRAINING_SAE, T_TRAINING_SAE_CONFIG]):
             with torch.no_grad():
                 # calling .bool() should be equivalent to .abs() > 0, and work with coo tensors
                 firing_feats = train_step_output.feature_acts.bool().float()
-                did_fire = firing_feats.sum(-2).bool()
-                if did_fire.is_sparse:
-                    did_fire = did_fire.to_dense()
-                self.n_forward_passes_since_fired += 1
-                self.n_forward_passes_since_fired[did_fire] = 0
+                n_firings = firing_feats.sum(-2)
+                if n_firings.is_sparse:
+                    n_firings = n_firings.to_dense()
+                # Each firing only cancels out the passes that a feature firing at
+                # dead_feature_threshold needs to fire once. Resetting the count instead
+                # would let one stray firing hide a nearly dead feature for a whole window.
+                passes_cancelled = n_firings / (
+                    self.cfg.dead_feature_threshold * self.cfg.train_batch_size_samples
+                )
+                # with a threshold of 0, any firing resets the count, and 0 / 0 is no firing
+                self.n_forward_passes_since_fired += 1 - passes_cancelled.nan_to_num()
+                self.n_forward_passes_since_fired.clamp_(min=0)
                 self.act_freq_scores += firing_feats.sum(0)
                 self.n_frac_active_samples += self.cfg.train_batch_size_samples
 

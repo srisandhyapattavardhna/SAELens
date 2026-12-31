@@ -843,6 +843,45 @@ def test_fit_records_l0_and_dead_latents_matching_actual_sae_firing() -> None:
     assert trainer.dead_neurons.nonzero().flatten().tolist() == [d_sae - 1]
 
 
+@pytest.mark.parametrize(
+    ("dead_feature_threshold", "expected_dead"),
+    [
+        (0.0, [False, False, False, True]),
+        (1e-8, [False, False, False, True]),
+        (0.1, [False, False, True, True]),
+    ],
+)
+def test_dead_neurons_includes_features_firing_below_dead_feature_threshold(
+    dead_feature_threshold: float, expected_dead: list[bool]
+) -> None:
+    n_steps, batch_size, d_sae = 20, 10, 4
+    sae = StandardTrainingSAE(build_sae_training_cfg(d_in=d_sae, d_sae=d_sae))
+    # each latent fires on the samples where its own input dimension is positive
+    sae.W_enc.data = torch.eye(d_sae)
+    sae.b_enc.data = torch.zeros(d_sae)
+    sae.b_dec.data = torch.zeros(d_sae)
+    acts = -torch.ones(n_steps, batch_size, d_sae)
+    acts[:, :, 0] = 1.0  # fires on every sample
+    acts[:, :2, 1] = 1.0  # fires on 20% of samples
+    acts[::4, 0, 2] = 1.0  # fires on 2.5% of samples, but at least every 4 steps
+    trainer = SAETrainer(
+        cfg=SAETrainerConfig(
+            total_training_samples=n_steps * batch_size,
+            train_batch_size_samples=batch_size,
+            lr=0.0,
+            lr_end=0.0,
+            dead_feature_window=5,
+            dead_feature_threshold=dead_feature_threshold,
+        ),
+        sae=sae,
+        data_provider=iter(acts),
+    )
+
+    trainer.fit()
+
+    assert trainer.dead_neurons.tolist() == expected_dead
+
+
 def test_fit_sparsity_windows_each_cover_feature_sampling_window_steps() -> None:
     d_in = 4
     d_sae = 10

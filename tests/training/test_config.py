@@ -204,6 +204,14 @@ def test_LanguageModelSAERunnerConfig_llm_device_defaults_to_device():
     assert trainer_cfg.device == "cuda:0"
 
 
+def test_LanguageModelSAERunnerConfig_passes_dead_feature_threshold_to_the_trainer():
+    cfg = LanguageModelSAERunnerConfig(
+        sae=StandardTrainingSAEConfig(d_in=5, d_sae=10),
+        dead_feature_threshold=1e-4,
+    )
+    assert cfg.to_sae_trainer_config().dead_feature_threshold == 1e-4
+
+
 def test_LanguageModelSAERunnerConfig_llm_device_can_differ_from_device():
     cfg = LanguageModelSAERunnerConfig(
         sae=StandardTrainingSAEConfig(d_in=5, d_sae=10),

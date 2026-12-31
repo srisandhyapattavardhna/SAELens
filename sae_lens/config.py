@@ -179,7 +179,7 @@ class LanguageModelSAERunnerConfig(Generic[T_TRAINING_SAE_CONFIG]):
         n_restart_cycles (int): The number of restart cycles for the cosine annealing with warm restarts scheduler.
         dead_feature_window (int): The window size (in training steps) for detecting dead features.
         feature_sampling_window (int): The window size (in training steps) for resampling features (e.g. dead features).
-        dead_feature_threshold (float): The threshold below which a feature's activation frequency is considered dead.
+        dead_feature_threshold (float): The activation frequency below which a feature is considered dead, even if it still fires occasionally. The default only catches features that don't fire at all within `dead_feature_window`.
         n_eval_batches (int): The number of batches to use for evaluation.
         eval_batch_size_prompts (int, optional): The batch size for evaluation, in prompts. Useful if evals cause OOM.
         logger (LoggingConfig): Configuration for logging (e.g. W&B).
@@ -499,6 +499,7 @@ class LanguageModelSAERunnerConfig(Generic[T_TRAINING_SAE_CONFIG]):
             n_restart_cycles=self.n_restart_cycles,
             train_batch_size_samples=self.train_batch_size_tokens,
             dead_feature_window=self.dead_feature_window,
+            dead_feature_threshold=self.dead_feature_threshold,
             feature_sampling_window=self.feature_sampling_window,
             logger=self.logger,
             n_batches_for_norm_estimate=self.n_batches_for_norm_estimate,
@@ -765,6 +766,7 @@ class SAETrainerConfig:
     device: str = "cpu"
     autocast: bool = False
     dead_feature_window: int = 1000
+    dead_feature_threshold: float = 1e-8
     feature_sampling_window: int = 2000
     n_checkpoints: int = 0
     checkpoint_path: str | None = None

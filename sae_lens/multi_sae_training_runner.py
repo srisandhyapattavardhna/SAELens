@@ -299,6 +299,7 @@ class MultiSAETrainingRunnerConfig:
             n_restart_cycles=self.n_restart_cycles,
             train_batch_size_samples=self.train_batch_size_tokens,
             dead_feature_window=self.dead_feature_window,
+            dead_feature_threshold=self.dead_feature_threshold,
             feature_sampling_window=self.feature_sampling_window,
             logger=self.logger,
             n_batches_for_norm_estimate=self.n_batches_for_norm_estimate,

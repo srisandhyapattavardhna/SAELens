@@ -89,6 +89,7 @@ The `SAETrainerConfig` contains all training hyperparameters. Key fields include
 | `lr_warm_up_steps`         | Number of warmup steps for learning rate                                           |
 | `autocast`                 | Whether to use mixed precision training                                            |
 | `dead_feature_window`      | Window for detecting dead features                                                 |
+| `dead_feature_threshold`   | Activation frequency below which a feature counts as dead                          |
 | `n_checkpoints`            | Number of checkpoints to save during training                                      |
 | `logger`                   | `LoggingConfig` for W&B logging                                                    |
 

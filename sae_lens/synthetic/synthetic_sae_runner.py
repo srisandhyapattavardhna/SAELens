@@ -102,6 +102,7 @@ class SyntheticSAERunnerConfig(Generic[T_TRAINING_SAE_CONFIG]):
 
     # Misc
     dead_feature_window: int = 1000
+    dead_feature_threshold: float = 1e-8
     feature_sampling_window: int = 2000
     n_batches_for_norm_estimate: int = 1000
     sae_lens_version: str = field(default_factory=lambda: __version__)
@@ -195,6 +196,7 @@ class SyntheticSAERunnerConfig(Generic[T_TRAINING_SAE_CONFIG]):
             n_restart_cycles=self.n_restart_cycles,
             train_batch_size_samples=self.batch_size,
             dead_feature_window=self.dead_feature_window,
+            dead_feature_threshold=self.dead_feature_threshold,
             feature_sampling_window=self.feature_sampling_window,
             logger=self.logger,
             n_batches_for_norm_estimate=self.n_batches_for_norm_estimate,
